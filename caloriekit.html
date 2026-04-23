@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CalorieKit — Calculateur Nutrition</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0F0A;
+    --card: #111811;
+    --card2: #182018;
+    --border: rgba(255,255,255,0.07);
+    --green: #4ADE80;
+    --green-dim: rgba(74,222,128,0.1);
+    --orange: #FB923C;
+    --blue: #60A5FA;
+    --red: #F87171;
+    --text: rgba(255,255,255,0.75);
+    --text-dim: rgba(255,255,255,0.3);
+    --white: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Instrument Sans', sans-serif;
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 0 80px;
+  }
+
+  /* BG EFFECT */
+  .bg-effect {
+    position: fixed;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(74,222,128,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  .header {
+    position: relative;
+    z-index: 1;
+    padding: 40px 24px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .app-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(74,222,128,0.08);
+    border: 1px solid rgba(74,222,128,0.2);
+    border-radius: 100px;
+    padding: 6px 14px;
+    margin-bottom: 18px;
+  }
+
+  .badge-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+  }
+
+  .badge-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--green);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .app-icon {
+    font-size: 48px;
+    margin-bottom: 10px;
+    line-height: 1;
+  }
+
+  .app-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .app-name span { color: var(--green); }
+
+  .app-sub {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    max-width: 280px;
+  }
+
+  /* LANG */
+  .lang-bar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .lang-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .lang-btn.active {
+    background: rgba(74,222,128,0.1);
+    border-color: rgba(74,222,128,0.3);
+    color: var(--green);
+  }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 0 16px 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* INPUTS */
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .input-label {
+    font-size: 13px;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .input-unit {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    width: 24px;
+    text-align: left;
+  }
+
+  input[type="number"] {
+    width: 80px;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card2);
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    color: var(--white);
+    text-align: right;
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button { display: none; }
+  input[type="number"]:focus { border-color: rgba(74,222,128,0.4); }
+
+  /* GENDER */
+  .gender-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .gender-btn {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card2);
+    color: var(--text-dim);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .gender-btn.active {
+    background: rgba(74,222,128,0.1);
+    border-color: rgba(74,222,128,0.3);
+    color: var(--green);
+  }
+
+  /* SELECT */
+  select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card2);
+    color: var(--white);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    margin-bottom: 10px;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+
+  /* GOAL BUTTONS */
+  .goal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .goal-btn {
+    padding: 12px 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card2);
+    color: var(--text-dim);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    line-height: 1.4;
+  }
+
+  .goal-btn .goal-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+
+  .goal-btn.active-loss {
+    background: rgba(248,113,113,0.1);
+    border-color: rgba(248,113,113,0.3);
+    color: var(--red);
+  }
+
+  .goal-btn.active-maintain {
+    background: rgba(74,222,128,0.1);
+    border-color: rgba(74,222,128,0.3);
+    color: var(--green);
+  }
+
+  .goal-btn.active-gain {
+    background: rgba(96,165,250,0.1);
+    border-color: rgba(96,165,250,0.3);
+    color: var(--blue);
+  }
+
+  .goal-btn.active-muscle {
+    background: rgba(251,146,60,0.1);
+    border-color: rgba(251,146,60,0.3);
+    color: var(--orange);
+  }
+
+  /* CALCULATE BTN */
+  .calc-btn {
+    width: calc(100% - 32px);
+    margin: 4px 16px 0;
+    padding: 16px;
+    background: var(--green);
+    color: #0A0F0A;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    z-index: 1;
+  }
+
+  .calc-btn:hover { background: #86EFAC; }
+  .calc-btn:active { transform: scale(0.98); }
+
+  /* RESULTS */
+  .results {
+    display: none;
+    position: relative;
+    z-index: 1;
+    margin-top: 16px;
+  }
+
+  .results.show { display: block; }
+
+  .result-header {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-align: center;
+    margin: 0 16px 12px;
+  }
+
+  /* CALORIES MAIN */
+  .calories-main {
+    background: linear-gradient(135deg, #0F2A0F, #0A1A0A);
+    border: 1px solid rgba(74,222,128,0.2);
+    border-radius: 20px;
+    margin: 0 16px 12px;
+    padding: 28px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .calories-main::before {
+    content: '';
+    position: absolute;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(74,222,128,0.08) 0%, transparent 70%);
+    top: -80px; left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .cal-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: rgba(74,222,128,0.6);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .cal-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 72px;
+    font-weight: 800;
+    color: var(--green);
+    line-height: 1;
+    letter-spacing: -3px;
+  }
+
+  .cal-unit {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: rgba(74,222,128,0.5);
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  .cal-desc {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 12px;
+    line-height: 1.5;
+  }
+
+  /* MACROS */
+  .macros-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin: 0 16px 12px;
+  }
+
+  .macro-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+
+  .macro-icon { font-size: 20px; margin-bottom: 6px; }
+
+  .macro-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .macro-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .macro-unit {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .macro-prot .macro-val { color: var(--blue); }
+  .macro-carb .macro-val { color: var(--orange); }
+  .macro-fat .macro-val { color: var(--red); }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 0 16px 12px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .stat-val span {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-dim);
+    margin-left: 2px;
+  }
+
+  .stat-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* TIMELINE */
+  .timeline-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin: 0 16px 12px;
+    padding: 18px;
+  }
+
+  .timeline-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+
+  .timeline-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .timeline-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .timeline-text { font-size: 13px; color: var(--text); flex: 1; }
+  .timeline-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* WATER */
+  .water-card {
+    background: linear-gradient(135deg, #0D1A2E, #0A1220);
+    border: 1px solid rgba(96,165,250,0.15);
+    border-radius: 16px;
+    margin: 0 16px 12px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .water-icon { font-size: 32px; }
+
+  .water-info { flex: 1; }
+
+  .water-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(96,165,250,0.6);
+    margin-bottom: 4px;
+  }
+
+  .water-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  .water-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  /* RESET */
+  .reset-btn {
+    width: calc(100% - 32px);
+    margin: 4px 16px 0;
+    padding: 13px;
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    z-index: 1;
+  }
+
+  .reset-btn:hover { border-color: rgba(74,222,128,0.3); color: var(--green); }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    padding: 24px 16px 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer span { color: var(--green); }
+
+  /* RTL */
+  body.rtl { direction: rtl; }
+  body.rtl .card-title::after { display: none; }
+  body.rtl .card-title::before { content: ''; flex: 1; height: 1px; background: var(--border); }
+</style>
+</head>
+<body>
+
+<div class="bg-effect"></div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="app-badge">
+    <div class="badge-dot"></div>
+    <span class="badge-text" id="badge-text">Nutrition · Fitness</span>
+  </div>
+  <div class="app-icon">🔥</div>
+  <div class="app-name">Calorie<span>Kit</span></div>
+  <div class="app-sub" id="app-sub">Calcule tes besoins nutritionnels personnalisés en quelques secondes.</div>
+</div>
+
+<!-- LANG -->
+<div class="lang-bar">
+  <button class="lang-btn active" onclick="setLang('fr',this)">FR</button>
+  <button class="lang-btn" onclick="setLang('en',this)">EN</button>
+  <button class="lang-btn" onclick="setLang('ar',this)">AR</button>
+</div>
+
+<!-- FORM -->
+<div class="card">
+  <div class="card-title" id="section-info">Tes Infos</div>
+
+  <!-- GENDER -->
+  <div class="gender-row">
+    <button class="gender-btn active" id="btn-male" onclick="setGender('male')">
+      <span>♂</span> <span id="label-male">Homme</span>
+    </button>
+    <button class="gender-btn" id="btn-female" onclick="setGender('female')">
+      <span>♀</span> <span id="label-female">Femme</span>
+    </button>
+  </div>
+
+  <div class="input-row">
+    <span class="input-label" id="label-age">Âge</span>
+    <input type="number" id="age" value="25" min="15" max="80">
+    <span class="input-unit" id="unit-age">ans</span>
+  </div>
+
+  <div class="input-row">
+    <span class="input-label" id="label-weight">Poids</span>
+    <input type="number" id="weight" value="70" min="30" max="250">
+    <span class="input-unit">kg</span>
+  </div>
+
+  <div class="input-row">
+    <span class="input-label" id="label-height">Taille</span>
+    <input type="number" id="height" value="175" min="100" max="250">
+    <span class="input-unit">cm</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title" id="section-activity">Activité</div>
+  <select id="activity">
+    <option value="1.2" id="act-sedentary">Sédentaire — Peu ou pas d'exercice</option>
+    <option value="1.375" id="act-light">Légère — 1-3 fois/semaine</option>
+    <option value="1.55" selected id="act-moderate">Modérée — 3-5 fois/semaine</option>
+    <option value="1.725" id="act-active">Active — 6-7 fois/semaine</option>
+    <option value="1.9" id="act-very-active">Très active — Sport intensif quotidien</option>
+  </select>
+</div>
+
+<div class="card">
+  <div class="card-title" id="section-goal">Objectif</div>
+  <div class="goal-grid">
+    <button class="goal-btn active-loss" id="goal-loss" onclick="setGoal('loss',this)">
+      <span class="goal-icon">🔥</span>
+      <span id="goal-loss-label">Perte de poids</span>
+    </button>
+    <button class="goal-btn" id="goal-maintain" onclick="setGoal('maintain',this)">
+      <span class="goal-icon">⚖️</span>
+      <span id="goal-maintain-label">Maintien</span>
+    </button>
+    <button class="goal-btn" id="goal-gain" onclick="setGoal('gain',this)">
+      <span class="goal-icon">📈</span>
+      <span id="goal-gain-label">Prise de masse</span>
+    </button>
+    <button class="goal-btn" id="goal-muscle" onclick="setGoal('muscle',this)">
+      <span class="goal-icon">💪</span>
+      <span id="goal-muscle-label">Sèche musculaire</span>
+    </button>
+  </div>
+</div>
+
+<button class="calc-btn" onclick="calculate()" id="calc-btn">🔥 Calculer mes besoins</button>
+
+<!-- RESULTS -->
+<div class="results" id="results">
+  <div class="result-header" id="result-header">Tes résultats personnalisés</div>
+
+  <div class="calories-main">
+    <div class="cal-label" id="cal-label">Calories journalières</div>
+    <div class="cal-number" id="cal-number">—</div>
+    <div class="cal-unit">kcal / jour</div>
+    <div class="cal-desc" id="cal-desc">—</div>
+  </div>
+
+  <div class="macros-grid">
+    <div class="macro-card macro-prot">
+      <div class="macro-icon">🥩</div>
+      <div class="macro-val" id="macro-prot">—</div>
+      <div class="macro-unit">g</div>
+      <div class="macro-label" id="label-prot">Protéines</div>
+    </div>
+    <div class="macro-card macro-carb">
+      <div class="macro-icon">🍚</div>
+      <div class="macro-val" id="macro-carb">—</div>
+      <div class="macro-unit">g</div>
+      <div class="macro-label" id="label-carb">Glucides</div>
+    </div>
+    <div class="macro-card macro-fat">
+      <div class="macro-icon">🥑</div>
+      <div class="macro-val" id="macro-fat">—</div>
+      <div class="macro-unit">g</div>
+      <div class="macro-label" id="label-fat">Lipides</div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label" id="label-bmr">Métabolisme base</div>
+      <div class="stat-val" id="stat-bmr">—<span>kcal</span></div>
+      <div class="stat-sub" id="sub-bmr">Au repos complet</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label" id="label-bmi">IMC</div>
+      <div class="stat-val" id="stat-bmi">—</div>
+      <div class="stat-sub" id="sub-bmi">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label" id="label-ideal">Poids idéal</div>
+      <div class="stat-val" id="stat-ideal">—<span>kg</span></div>
+      <div class="stat-sub" id="sub-ideal">Estimation</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label" id="label-deficit">Déficit/Surplus</div>
+      <div class="stat-val" id="stat-deficit">—<span>kcal</span></div>
+      <div class="stat-sub" id="sub-deficit">Par jour</div>
+    </div>
+  </div>
+
+  <div class="timeline-card">
+    <div class="timeline-title" id="label-timeline">📅 Estimation des résultats</div>
+    <div class="timeline-row">
+      <div class="timeline-dot" style="background:var(--green)"></div>
+      <div class="timeline-text" id="tl-1">—</div>
+      <div class="timeline-badge" style="background:rgba(74,222,128,0.1);color:var(--green)" id="tl-1-badge">—</div>
+    </div>
+    <div class="timeline-row">
+      <div class="timeline-dot" style="background:var(--blue)"></div>
+      <div class="timeline-text" id="tl-2">—</div>
+      <div class="timeline-badge" style="background:rgba(96,165,250,0.1);color:var(--blue)" id="tl-2-badge">—</div>
+    </div>
+    <div class="timeline-row">
+      <div class="timeline-dot" style="background:var(--orange)"></div>
+      <div class="timeline-text" id="tl-3">—</div>
+      <div class="timeline-badge" style="background:rgba(251,146,60,0.1);color:var(--orange)" id="tl-3-badge">—</div>
+    </div>
+  </div>
+
+  <div class="water-card">
+    <div class="water-icon">💧</div>
+    <div class="water-info">
+      <div class="water-label" id="label-water">Eau recommandée</div>
+      <div class="water-val" id="water-val">—</div>
+      <div class="water-sub" id="water-sub">Par jour</div>
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="reset()" id="reset-btn">↺ Nouveau calcul</button>
+</div>
+
+<div class="footer">CalorieKit · <span>DailyTask</span> · v1.0</div>
+
+<script>
+let currentLang = 'fr';
+let currentGender = 'male';
+let currentGoal = 'loss';
+
+const T = {
+  fr: {
+    badge: 'Nutrition · Fitness',
+    sub: 'Calcule tes besoins nutritionnels personnalisés en quelques secondes.',
+    sInfo: 'Tes Infos', sActivity: 'Activité', sGoal: 'Objectif',
+    male: 'Homme', female: 'Femme',
+    age: 'Âge', ageUnit: 'ans', weight: 'Poids', height: 'Taille',
+    acts: ['Sédentaire — Peu ou pas d\'exercice','Légère — 1-3 fois/semaine','Modérée — 3-5 fois/semaine','Active — 6-7 fois/semaine','Très active — Sport intensif quotidien'],
+    goals: ['Perte de poids','Maintien','Prise de masse','Sèche musculaire'],
+    calcBtn: '🔥 Calculer mes besoins',
+    resultHeader: 'Tes résultats personnalisés',
+    calLabel: 'Calories journalières',
+    prot: 'Protéines', carb: 'Glucides', fat: 'Lipides',
+    bmr: 'Métabolisme base', bmrSub: 'Au repos complet',
+    bmi: 'IMC', ideal: 'Poids idéal', idealSub: 'Estimation',
+    deficit: 'Déficit/Surplus', deficitSub: 'Par jour',
+    timeline: '📅 Estimation des résultats',
+    water: 'Eau recommandée', waterSub: 'Par jour',
+    reset: '↺ Nouveau calcul',
+    bmiCats: ['Sous-poids','Normal','Surpoids','Obèse'],
+    calDescs: {
+      loss: 'Déficit calorique pour perdre ~0.5kg/semaine',
+      maintain: 'Maintien de ton poids actuel',
+      gain: 'Surplus pour prendre de la masse',
+      muscle: 'Déficit léger pour préserver le muscle'
+    },
+    tl: {
+      loss: [['Semaine 1-2','Adaptation'], ['1 mois','−2 kg'], ['3 mois','−6 kg']],
+      maintain: [['Cette semaine','Stable'], ['1 mois','Stable'], ['3 mois','Stable']],
+      gain: [['Semaine 1-2','Adaptation'], ['1 mois','+1 kg'], ['3 mois','+3 kg']],
+      muscle: [['Semaine 1-2','Adaptation'], ['1 mois','−1.5 kg'], ['3 mois','−4 kg']]
+    }
+  },
+  en: {
+    badge: 'Nutrition · Fitness',
+    sub: 'Calculate your personalized nutritional needs in seconds.',
+    sInfo: 'Your Info', sActivity: 'Activity', sGoal: 'Goal',
+    male: 'Male', female: 'Female',
+    age: 'Age', ageUnit: 'yrs', weight: 'Weight', height: 'Height',
+    acts: ['Sedentary — Little or no exercise','Light — 1-3 times/week','Moderate — 3-5 times/week','Active — 6-7 times/week','Very Active — Intense daily sport'],
+    goals: ['Weight Loss','Maintenance','Muscle Gain','Lean Bulk'],
+    calcBtn: '🔥 Calculate My Needs',
+    resultHeader: 'Your personalized results',
+    calLabel: 'Daily Calories',
+    prot: 'Protein', carb: 'Carbs', fat: 'Fats',
+    bmr: 'Base Metabolism', bmrSub: 'At complete rest',
+    bmi: 'BMI', ideal: 'Ideal Weight', idealSub: 'Estimation',
+    deficit: 'Deficit/Surplus', deficitSub: 'Per day',
+    timeline: '📅 Results Timeline',
+    water: 'Recommended Water', waterSub: 'Per day',
+    reset: '↺ New Calculation',
+    bmiCats: ['Underweight','Normal','Overweight','Obese'],
+    calDescs: {
+      loss: 'Caloric deficit to lose ~0.5kg/week',
+      maintain: 'Maintain your current weight',
+      gain: 'Caloric surplus to gain muscle mass',
+      muscle: 'Light deficit to preserve muscle'
+    },
+    tl: {
+      loss: [['Week 1-2','Adaptation'], ['1 month','−2 kg'], ['3 months','−6 kg']],
+      maintain: [['This week','Stable'], ['1 month','Stable'], ['3 months','Stable']],
+      gain: [['Week 1-2','Adaptation'], ['1 month','+1 kg'], ['3 months','+3 kg']],
+      muscle: [['Week 1-2','Adaptation'], ['1 month','−1.5 kg'], ['3 months','−4 kg']]
+    }
+  },
+  ar: {
+    badge: 'تغذية · لياقة',
+    sub: 'احسب احتياجاتك الغذائية الشخصية في ثوانٍ.',
+    sInfo: 'معلوماتك', sActivity: 'النشاط', sGoal: 'الهدف',
+    male: 'ذكر', female: 'أنثى',
+    age: 'العمر', ageUnit: 'سنة', weight: 'الوزن', height: 'الطول',
+    acts: ['مستقر — لا تمارس رياضة','خفيف — 1-3 مرات أسبوعياً','متوسط — 3-5 مرات أسبوعياً','نشط — 6-7 مرات أسبوعياً','نشط جداً — رياضة مكثفة يومياً'],
+    goals: ['فقدان الوزن','الحفاظ على الوزن','زيادة الكتلة','نحت العضلات'],
+    calcBtn: '🔥 احسب احتياجاتي',
+    resultHeader: 'نتائجك الشخصية',
+    calLabel: 'السعرات اليومية',
+    prot: 'بروتين', carb: 'كربوهيدرات', fat: 'دهون',
+    bmr: 'معدل الأيض', bmrSub: 'في حالة الراحة التامة',
+    bmi: 'مؤشر كتلة الجسم', ideal: 'الوزن المثالي', idealSub: 'تقدير',
+    deficit: 'عجز/فائض', deficitSub: 'يومياً',
+    timeline: '📅 تقدير النتائج',
+    water: 'الماء الموصى به', waterSub: 'يومياً',
+    reset: '↺ حساب جديد',
+    bmiCats: ['نقص الوزن','طبيعي','زيادة وزن','سمنة'],
+    calDescs: {
+      loss: 'عجز سعري لفقدان ~٠.٥ كغ أسبوعياً',
+      maintain: 'الحفاظ على وزنك الحالي',
+      gain: 'فائض سعري لزيادة الكتلة العضلية',
+      muscle: 'عجز خفيف للحفاظ على العضلات'
+    },
+    tl: {
+      loss: [['الأسبوع 1-2','تكيّف'], ['شهر 1','−٢ كغ'], ['٣ أشهر','−٦ كغ']],
+      maintain: [['هذا الأسبوع','مستقر'], ['شهر 1','مستقر'], ['٣ أشهر','مستقر']],
+      gain: [['الأسبوع 1-2','تكيّف'], ['شهر 1','+١ كغ'], ['٣ أشهر','+٣ كغ']],
+      muscle: [['الأسبوع 1-2','تكيّف'], ['شهر 1','−١.٥ كغ'], ['٣ أشهر','−٤ كغ']]
+    }
+  }
+};
+
+function setLang(lang, btn) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.body.classList.toggle('rtl', lang === 'ar');
+  document.documentElement.lang = lang;
+  applyTranslations();
+  const results = document.getElementById('results');
+  if (results.classList.contains('show')) calculate();
+}
+
+function applyTranslations() {
+  const t = T[currentLang];
+  document.getElementById('badge-text').textContent = t.badge;
+  document.getElementById('app-sub').textContent = t.sub;
+  document.getElementById('section-info').childNodes[0].textContent = t.sInfo + ' ';
+  document.getElementById('section-activity').childNodes[0].textContent = t.sActivity + ' ';
+  document.getElementById('section-goal').childNodes[0].textContent = t.sGoal + ' ';
+  document.getElementById('label-male').textContent = t.male;
+  document.getElementById('label-female').textContent = t.female;
+  document.getElementById('label-age').textContent = t.age;
+  document.getElementById('unit-age').textContent = t.ageUnit;
+  document.getElementById('label-weight').textContent = t.weight;
+  document.getElementById('label-height').textContent = t.height;
+  const acts = document.querySelectorAll('#activity option');
+  t.acts.forEach((a, i) => { if(acts[i]) acts[i].textContent = a; });
+  ['loss','maintain','gain','muscle'].forEach((g, i) => {
+    const el = document.getElementById(`goal-${g}-label`);
+    if(el) el.textContent = t.goals[i];
+  });
+  document.getElementById('calc-btn').textContent = t.calcBtn;
+  document.getElementById('result-header').textContent = t.resultHeader;
+  document.getElementById('cal-label').textContent = t.calLabel;
+  document.getElementById('label-prot').textContent = t.prot;
+  document.getElementById('label-carb').textContent = t.carb;
+  document.getElementById('label-fat').textContent = t.fat;
+  document.getElementById('label-bmr').textContent = t.bmr;
+  document.getElementById('sub-bmr').textContent = t.bmrSub;
+  document.getElementById('label-bmi').textContent = t.bmi;
+  document.getElementById('label-ideal').textContent = t.ideal;
+  document.getElementById('sub-ideal').textContent = t.idealSub;
+  document.getElementById('label-deficit').textContent = t.deficit;
+  document.getElementById('sub-deficit').textContent = t.deficitSub;
+  document.getElementById('label-timeline').textContent = t.timeline;
+  document.getElementById('label-water').textContent = t.water;
+  document.getElementById('water-sub').textContent = t.waterSub;
+  document.getElementById('reset-btn').textContent = t.reset;
+}
+
+function setGender(g) {
+  currentGender = g;
+  document.getElementById('btn-male').classList.toggle('active', g === 'male');
+  document.getElementById('btn-female').classList.toggle('active', g === 'female');
+}
+
+function setGoal(g, btn) {
+  currentGoal = g;
+  document.querySelectorAll('.goal-btn').forEach(b => {
+    b.className = 'goal-btn';
+  });
+  btn.classList.add('active-' + g);
+}
+
+function calculate() {
+  const age = +document.getElementById('age').value || 25;
+  const weight = +document.getElementById('weight').value || 70;
+  const height = +document.getElementById('height').value || 175;
+  const activity = +document.getElementById('activity').value || 1.55;
+  const t = T[currentLang];
+
+  // BMR (Mifflin-St Jeor)
+  let bmr;
+  if (currentGender === 'male') {
+    bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+  } else {
+    bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+  }
+
+  const tdee = Math.round(bmr * activity);
+
+  // Calories selon objectif
+  let calories, deficit;
+  switch(currentGoal) {
+    case 'loss':    calories = tdee - 500; deficit = -500; break;
+    case 'maintain': calories = tdee; deficit = 0; break;
+    case 'gain':    calories = tdee + 300; deficit = +300; break;
+    case 'muscle':  calories = tdee - 250; deficit = -250; break;
+  }
+
+  // Macros
+  let prot, fat, carb;
+  switch(currentGoal) {
+    case 'loss':
+      prot = Math.round(weight * 2.2);
+      fat = Math.round(calories * 0.25 / 9);
+      carb = Math.round((calories - prot * 4 - fat * 9) / 4);
+      break;
+    case 'maintain':
+      prot = Math.round(weight * 1.8);
+      fat = Math.round(calories * 0.30 / 9);
+      carb = Math.round((calories - prot * 4 - fat * 9) / 4);
+      break;
+    case 'gain':
+      prot = Math.round(weight * 2.0);
+      fat = Math.round(calories * 0.25 / 9);
+      carb = Math.round((calories - prot * 4 - fat * 9) / 4);
+      break;
+    case 'muscle':
+      prot = Math.round(weight * 2.4);
+      fat = Math.round(calories * 0.28 / 9);
+      carb = Math.round((calories - prot * 4 - fat * 9) / 4);
+      break;
+  }
+
+  // BMI
+  const bmi = (weight / ((height/100) ** 2)).toFixed(1);
+  let bmiCat;
+  if (bmi < 18.5) bmiCat = t.bmiCats[0];
+  else if (bmi < 25) bmiCat = t.bmiCats[1];
+  else if (bmi < 30) bmiCat = t.bmiCats[2];
+  else bmiCat = t.bmiCats[3];
+
+  // Ideal weight (Devine)
+  let ideal;
+  if (currentGender === 'male') ideal = (50 + 2.3 * ((height - 152.4) / 2.54)).toFixed(1);
+  else ideal = (45.5 + 2.3 * ((height - 152.4) / 2.54)).toFixed(1);
+
+  // Water
+  const water = (weight * 0.033).toFixed(1);
+
+  // Timeline
+  const tl = t.tl[currentGoal];
+
+  // Display
+  document.getElementById('cal-number').textContent = calories;
+  document.getElementById('cal-desc').textContent = t.calDescs[currentGoal];
+  document.getElementById('macro-prot').textContent = prot;
+  document.getElementById('macro-carb').textContent = carb > 0 ? carb : 0;
+  document.getElementById('macro-fat').textContent = fat;
+  document.getElementById('stat-bmr').innerHTML = `${Math.round(bmr)}<span>kcal</span>`;
+  document.getElementById('stat-bmi').textContent = bmi;
+  document.getElementById('sub-bmi').textContent = bmiCat;
+  document.getElementById('stat-ideal').innerHTML = `${ideal}<span>kg</span>`;
+  document.getElementById('stat-deficit').innerHTML = `${deficit > 0 ? '+' : ''}${deficit}<span>kcal</span>`;
+  document.getElementById('water-val').textContent = water + 'L';
+  document.getElementById('tl-1').textContent = tl[0][0];
+  document.getElementById('tl-1-badge').textContent = tl[0][1];
+  document.getElementById('tl-2').textContent = tl[1][0];
+  document.getElementById('tl-2-badge').textContent = tl[1][1];
+  document.getElementById('tl-3').textContent = tl[2][0];
+  document.getElementById('tl-3-badge').textContent = tl[2][1];
+
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+}
+
+function reset() {
+  document.getElementById('results').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Init
+applyTranslations();
+</script>
+</body>
+</html>
